@@ -2,7 +2,7 @@
 title: "Chung khảo Sinh viên An toàn Thông tin 2024"
 date: 2024-10-24
 categories: [CTF Writeups]
-tags: [reversing]
+tags: [reversing, pwnable]
 math: true
 ---
 
@@ -11,9 +11,9 @@ math: true
 
 ### 0x00 TL;DR
 
-- Hàm `main()` bắt người chơi đi giải hệ phương trình số chính phương 64 ký tự. Khi giải ra đúng key (`P1kAlMiG2Kb7...`), chương trình chỉ giải mã ra ảnh chú gấu trúc meme troll người chơi (`likeFlag.jpg`).
-- Trước khi hàm `main()` chạy, mã độc được kích hoạt ngầm thông qua bảng khởi tạo `_initterm` để kết nối tới C2 Server (`192.168.89.136:31337`). Nó gửi một Token ngẫu nhiên (frame 9 trong pcap), kéo một file DLL mã hóa về nạp thẳng vào RAM (Reflective DLL Injection), và chụp ảnh toàn bộ màn hình Desktop của tác giả (~22.1 MB).
-- Ảnh màn hình được chia thành 22 chunks. Mỗi khối được mã hóa RC4 bằng một khóa được sinh từ 4 hàm biến đổi trong DLL (`gen0` → `gen3`) do Server chỉ định. Phân tích các lệnh trong file `record.pcapng`, ta giải mã được thành từng bức ảnh nhỏ và ghép lại để có ảnh màn hình `screenshot.bmp`.
+- Hàm `main()` bắt người chơi đi giải hệ phương trình số chính phương 64 ký tự. Khi giải ra đúng key `P1kAlMiG2Kb7...`, chương trình chỉ giải mã ra ảnh meme chú gấu trúc (`likeFlag.jpg`) để troll người chơi.
+- Trước khi hàm `main()` chạy, mã độc được kích hoạt ngầm thông qua bảng khởi tạo `_initterm` để kết nối tới C2 Server `192.168.89.136:31337`. Nó gửi một token ngẫu nhiên (frame 9 trong pcap), kéo một file DLL đã bị mã hóa về, nạp vào RAM (Reflective DLL Injection) và chụp ảnh toàn bộ màn hình desktop của tác giả (~22.1 MB).
+- Ảnh màn hình được chia thành 22 chunks. Mỗi khối được mã hóa RC4 bằng một trong 4 key được sinh từ các hàm biến đổi trong DLL (`gen0` → `gen3`) do server chỉ định. Phân tích các lệnh trong file `record.pcapng`, ta giải mã được thành từng bức ảnh nhỏ và ghép lại để có ảnh màn hình `screenshot.bmp`.
 
 ### 0x01 Overview
 
@@ -25,7 +25,7 @@ Bỏ file `.exe` vào DIE, ta thấy đây là một con PE32 với section reso
 
 ![image.png](/assets/img/posts/ascis2024/image1.png)
 
-Sử dụng chức năng Resources trong DIE, có 2 resources mang **ID 101** và **105**, được đặt tên là **JPGENC**, gợi ý cho ta đây là hình ảnh đã bị mã hóa. 
+Sử dụng chức năng Resources trong DIE, ta thấy có 2 resources mang **ID 101** và **105**, được đặt tên là **JPGENC**, gợi ý cho ta đây là hình ảnh đã bị mã hóa. 
 
 ![image.png](/assets/img/posts/ascis2024/image2.png)
 

@@ -1,5 +1,5 @@
 ---
-title: "reversing.kr writeup"
+title: "reversing.kr 🌀"
 date: 2026-11-08
 categories: [CTF Writeups]
 tags: [reversing]
